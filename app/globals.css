@@ -1,0 +1,482 @@
+@import "tailwindcss";
+
+/*
+ * Colours are sampled from the printed card: the royal blue of the arch, the
+ * gold of the lettering and ornaments, and the cream of the stone frame.
+ */
+@theme {
+  --color-royal: #1a3d8a;
+  --color-royal-deep: #10275e;
+  --color-royal-night: #0b1c46;
+  --color-panel-top: #355ea9;
+  --color-panel-mid: #2d4c91;
+  --color-panel-low: #1f3371;
+  --color-gold: #e4be6b;
+  --color-gold-deep: #d7b46a;
+  --color-gold-pale: #f9d383;
+  --color-cream: #fffbdb;
+  --color-stone: #fdf2d9;
+}
+
+@theme inline {
+  --font-heading: var(--font-baloo), "Noto Sans Devanagari", sans-serif;
+  --font-body: var(--font-mukta), "Noto Sans Devanagari", sans-serif;
+  --font-name: var(--font-yatra), "Noto Serif Devanagari", serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    background-color: var(--color-royal-night);
+  }
+
+  /* Locked while the doors are closed; the gate removes it when they open. */
+  html.gate-lock {
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 100svh;
+    color: var(--color-cream);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-color: var(--color-royal-night);
+    /* The card's gold lattice, laid quietly over the night blue around the cards. */
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgb(53 94 169 / 0.4), transparent 70%),
+      url("/art/pattern.png");
+    background-size: 100% 100vh, 44px auto;
+    background-repeat: no-repeat, repeat;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-royal-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-pale);
+    outline-offset: 3px;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * The card. Every measurement is taken from the printed card (504 × 648 pt,
+ * an inner frame of 459 × 603 pt) and written as a share of the frame's
+ * width, so the frame keeps its proportions at any size and only the plain
+ * stretch of the pillars grows when the words need more height.
+ * ------------------------------------------------------------------ */
+@layer components {
+  .card-wrap {
+    container-type: inline-size;
+    width: min(100%, 620px);
+    margin-inline: auto;
+  }
+
+  .card {
+    --b: 4.464cqw; /* border: 22.5 of 504 pt */
+    position: relative;
+    padding: var(--b);
+    background: var(--color-royal);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.65);
+  }
+
+  /* The blue lattice border, drawn as four strips and four corner blocks. */
+  .card-edge {
+    position: absolute;
+    pointer-events: none;
+  }
+  .card-edge-t,
+  .card-edge-b {
+    left: var(--b);
+    right: var(--b);
+    height: var(--b);
+    background: url("/art/border-h.png") 0 0 / auto 100% round no-repeat;
+  }
+  .card-edge-t { top: 0; }
+  .card-edge-b { bottom: 0; transform: scaleY(-1); }
+  .card-edge-l,
+  .card-edge-r {
+    top: var(--b);
+    bottom: var(--b);
+    width: var(--b);
+    background: url("/art/border-v.png") 0 0 / 100% auto no-repeat round;
+  }
+  .card-edge-l { left: 0; }
+  .card-edge-r { right: 0; transform: scaleX(-1); }
+  .card-corner {
+    position: absolute;
+    width: var(--b);
+    height: var(--b);
+    background: url("/art/border-corner.png") 0 0 / 100% 100%;
+  }
+  .card-corner-tl { top: 0; left: 0; }
+  .card-corner-tr { top: 0; right: 0; transform: scaleX(-1); }
+  .card-corner-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+  .card-corner-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+  .card-inner {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* 603 of 459 pt: the card's own shape. cqw here is the whole card's
+       width, of which the inner frame is 91.07%. */
+    min-height: 119.64cqw;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-stone);
+  }
+
+  /* The blue arch, seen through the opening in the stone frame. */
+  .card-panel {
+    position: absolute;
+    z-index: -2;
+    left: 6.6%;
+    right: 7.4%;
+    top: 1.8cqw;
+    bottom: 4.9cqw;
+    background: linear-gradient(
+      180deg,
+      var(--color-panel-top) 0%,
+      #30549c 22%,
+      var(--color-panel-mid) 45%,
+      #253d7e 72%,
+      var(--color-panel-low) 100%
+    );
+  }
+
+  .card-frame-top,
+  .card-frame-mid,
+  .card-frame-bottom {
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+  .card-frame-top { top: 0; height: 66.993cqw; }
+  .card-frame-bottom { bottom: 0; height: 37.146cqw; }
+  .card-frame-mid {
+    top: 66.5cqw;
+    bottom: 36.8cqw;
+    background: url("/art/frame-mid.webp") 0 0 / 100% auto repeat-y;
+  }
+
+  /* Scenery placed exactly where the card has it. */
+  .card-art {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    height: auto;
+  }
+  .art-bell { z-index: 1; transform-origin: 50% 0; }
+  .art-bell-1 { left: 19.989%; top: 10.131cqw; width: 15.741%; }
+  .art-bell-2 { left: 64.434%; top: 10.294cqw; width: 15.795%; }
+  .art-leaf { z-index: 2; }
+  .art-leaf-left { left: 2.5%; width: 13.725%; top: 52.887cqw; }
+  .art-leaf-right { left: 85%; width: 11.002%; top: 52.887cqw; }
+  .art-leaf-right-2 { left: 85%; width: 11.002%; top: 47.603cqw; }
+  .art-lotus { z-index: 3; bottom: 4.139cqw; width: 14.05%; }
+  .art-lotus-left { left: 0; }
+  .art-lotus-right { right: -0.218%; }
+  .art-flowers { z-index: 2; left: 6.972%; width: 85.131%; }
+  .art-flowers-corners { bottom: 4.139cqw; }
+  .art-flowers-bed { bottom: 4.031cqw; }
+
+  /* The words sit inside the arch, clear of the leaves and the flowers. */
+  .card-content {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 11cqw 15.5cqw var(--pad-bottom, 9cqw) 14.5cqw;
+  }
+
+  /* The cover fills the screen: as wide as the phone, or on a wider screen
+     as tall as the window with the card's own proportions. */
+  .gate-card {
+    width: min(100vw, 77.8svh);
+    max-width: none;
+  }
+  .gate-card .gate-card-inner {
+    min-height: calc(100svh - 8.928cqw);
+  }
+
+  /* Page two: the flower bed rises high at the sides, so narrow frames
+     (where the words are relatively larger) keep more room below them. */
+  .pad-bed > .card-content { --pad-bottom: 35cqw; }
+  @container (min-width: 512px) {
+    .pad-bed > .card-content { --pad-bottom: 25cqw; }
+  }
+
+  /* ----------------------------------------------------------- type */
+
+  .card-content :is(p, h2, h3, li, span) {
+    text-wrap: balance;
+  }
+
+  .t-invocation {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: clamp(0.82rem, 3.3cqw, 1.15rem);
+    letter-spacing: 0.02em;
+    color: var(--color-cream);
+  }
+  .t-heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.7rem, 6.4cqw, 2.35rem);
+    line-height: 1.15;
+    color: var(--color-cream);
+  }
+  .t-sub {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.35rem, 5cqw, 1.85rem);
+    line-height: 1.2;
+    color: var(--color-cream);
+  }
+  .t-body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(0.94rem, 3.25cqw, 1.12rem);
+    line-height: 1.55;
+    color: var(--color-cream);
+  }
+  .t-small {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(0.84rem, 2.95cqw, 1.02rem);
+    line-height: 1.6;
+    color: rgb(255 251 219 / 0.94);
+  }
+  .t-honorific {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 4.1cqw, 1.5rem);
+    color: var(--color-cream);
+  }
+  .t-name {
+    font-family: var(--font-name);
+    font-size: clamp(2.9rem, 11.5cqw, 4.3rem);
+    line-height: 1.1;
+    color: var(--color-gold);
+    background: linear-gradient(180deg, #f6dc98 0%, var(--color-gold) 48%, #c99a45 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgb(8 20 56 / 0.35));
+  }
+  .t-date {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 4.6cqw, 1.7rem);
+    line-height: 1.25;
+    color: var(--color-cream);
+  }
+  .t-gold-heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    color: var(--color-gold);
+  }
+
+  /* ------------------------------------------------------ ornaments */
+
+  .divider {
+    display: block;
+    width: clamp(7.5rem, 30cqw, 10.5rem);
+    height: auto;
+  }
+
+  .ribbon {
+    display: inline-flex;
+    align-items: stretch;
+    height: clamp(1.9rem, 6.6cqw, 2.4rem);
+    color: var(--color-royal);
+  }
+  .ribbon img {
+    height: 100%;
+    width: auto;
+    flex: none;
+  }
+  .ribbon span {
+    display: flex;
+    align-items: center;
+    padding-inline: 0.15em;
+    margin-inline: -1px;
+    background: linear-gradient(var(--color-cream), var(--color-cream)) 0 47% / 100% 90.3% no-repeat;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(0.92rem, 3.35cqw, 1.18rem);
+    line-height: 1;
+    padding-top: 0.12em;
+    white-space: nowrap;
+  }
+
+  .event-icon {
+    height: clamp(2.3rem, 9.4cqw, 3.4rem);
+    width: auto;
+  }
+  .event-name {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 5.1cqw, 1.85rem);
+    line-height: 1.15;
+    color: var(--color-gold);
+  }
+  .event-time {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(0.98rem, 3.6cqw, 1.3rem);
+    line-height: 1.2;
+    color: var(--color-cream);
+  }
+
+  .rule-v {
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgb(228 190 107 / 0.75) 20%, rgb(228 190 107 / 0.75) 80%, transparent);
+  }
+  .rule-h {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(228 190 107 / 0.75) 20%, rgb(228 190 107 / 0.75) 80%, transparent);
+  }
+
+  /* ---------------------------------------------------- countdown */
+
+  .count-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px 0.65rem 0.65rem;
+    border: 1px solid rgb(228 190 107 / 0.7);
+    background: linear-gradient(180deg, rgb(255 251 219 / 0.08), rgb(255 251 219 / 0.02));
+    box-shadow: inset 0 0 0 3px rgb(26 61 138 / 0.6), inset 0 0 0 4px rgb(228 190 107 / 0.25);
+    padding-top: 18%;
+  }
+  .count-value {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.55rem, 7cqw, 2.6rem);
+    line-height: 1;
+    color: var(--color-gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .count-label {
+    margin-top: 0.3em;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(0.78rem, 2.8cqw, 1rem);
+    color: var(--color-cream);
+  }
+}
+
+/* --------------------------------------------------------------- motion */
+
+@keyframes bell-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.86) rotate(0deg); opacity: 0.8; }
+  50% { transform: scale(1.06) rotate(8deg); opacity: 1; }
+}
+@keyframes leaf-breathe {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-1.4deg); }
+}
+
+.art-bell-1 { animation: bell-sway 4.6s ease-in-out infinite; }
+.art-bell-2 { animation: bell-sway 5.2s ease-in-out -1.3s infinite; }
+.art-leaf-left { transform-origin: 0% 60%; animation: leaf-breathe 7s ease-in-out infinite; }
+.art-leaf-right,
+.art-leaf-right-2 { transform-origin: 100% 60%; animation: leaf-breathe 8s ease-in-out -2s infinite reverse; }
+.sparkle { animation: twinkle 3.2s ease-in-out infinite; }
+
+/* Sections rise gently into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* The opening doors. */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  perspective: 1800px;
+  overflow: hidden;
+}
+.gate-door {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-royal-night);
+  background-image: url("/art/pattern.png");
+  background-size: 44px auto;
+  /* The doors stay solid while they swing and only fade at the very end.
+     This is the one long motion on the site, kept on purpose: it is the
+     moment the invitation is opened. Everything else uses 300ms or less. */
+  transition: transform 1500ms cubic-bezier(0.65, 0, 0.35, 1), opacity 450ms ease 1050ms;
+  will-change: transform;
+}
+.gate-door-left { clip-path: inset(0 50% 0 0); transform-origin: 0% 50%; }
+.gate-door-right { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
+.gate.is-open .gate-door-left { transform: translateX(-52%) rotateY(18deg); opacity: 0; }
+.gate.is-open .gate-door-right { transform: translateX(52%) rotateY(-18deg); opacity: 0; }
+.gate-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent 8%, rgb(249 211 131 / 0.5) 35%, rgb(249 211 131 / 0.5) 65%, transparent 92%);
+  box-shadow: 0 0 10px 1px rgb(249 211 131 / 0.18);
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+.gate.is-open .gate-seam { opacity: 0; }
+.gate-open-btn,
+.gate-open-mirror {
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+/* The right door carries a drawn copy of the button; it shows the focus ring
+   too, so the ring is whole across the seam. */
+.gate:has(.gate-open-btn:focus-visible) .gate-open-mirror {
+  outline: 2px solid var(--color-gold-pale);
+  outline-offset: 3px;
+}
+
+/* Phones turned sideways: keep the open button on screen. */
+@media (max-height: 540px) {
+  .gate-ganesha { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .art-bell-1,
+  .art-bell-2,
+  .art-leaf-left,
+  .art-leaf-right,
+  .art-leaf-right-2,
+  .sparkle { animation: none; }
+  .reveal { transform: none; transition: opacity 150ms ease-out; }
+  .gate-door { transition: opacity 150ms ease-in; }
+  .gate.is-open .gate-door-left,
+  .gate.is-open .gate-door-right { transform: none; }
+}
